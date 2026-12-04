@@ -102,6 +102,9 @@ impl ThemeConfig {
 pub struct CustomThemeColors {
     pub accent: Option<String>,
     pub panel_bg: Option<String>,
+    /// Default background for terminal pane content (cells with no background of their own).
+    /// Lets panes differ from the host terminal background. Unset keeps the host background.
+    pub pane_bg: Option<String>,
     pub sidebar_bg: Option<String>,
     pub active_row_bg: Option<String>,
     pub selection_bg: Option<String>,

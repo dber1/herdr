@@ -307,6 +307,13 @@ fn resolve_palette_for_theme_name(
     if let Some(custom) = &runtime.custom {
         palette = palette.with_overrides(custom);
     }
+    crate::pane::set_pane_bg_override(
+        runtime
+            .custom
+            .as_ref()
+            .and_then(|custom| custom.pane_bg.as_deref())
+            .map(crate::config::parse_color),
+    );
     if let Some(accent) = &runtime.legacy_accent {
         palette.accent = crate::config::parse_color(accent);
     }

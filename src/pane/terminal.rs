@@ -1,6 +1,19 @@
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, RwLock};
+
+/// `theme.custom.pane_bg`: background for pane cells that have no background of their own.
+static PANE_BG_OVERRIDE: RwLock<Option<Color>> = RwLock::new(None);
+
+pub(crate) fn set_pane_bg_override(color: Option<Color>) {
+    if let Ok(mut slot) = PANE_BG_OVERRIDE.write() {
+        *slot = color;
+    }
+}
+
+fn pane_bg_override() -> Option<Color> {
+    PANE_BG_OVERRIDE.read().ok().and_then(|slot| *slot)
+}
 use std::time::{Duration, Instant};
 
 use bytes::Bytes;
@@ -2379,7 +2392,8 @@ impl GhosttyPaneTerminal {
         }
         let colors = render_state.colors().ok();
         let default_bg = colors
-            .and_then(|c| ghostty_default_bg(c.background, host_theme, initial_default_background));
+            .and_then(|c| ghostty_default_bg(c.background, host_theme, initial_default_background))
+            .or_else(pane_bg_override);
         let default_fg = colors
             .and_then(|c| ghostty_default_fg(c.foreground, host_theme, initial_default_foreground));
         let resolved_fg = colors.map(|c| ghostty_color(c.foreground));
