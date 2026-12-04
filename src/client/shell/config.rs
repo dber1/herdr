@@ -391,7 +391,10 @@ impl ClientShellConfig {
         sidebar_width: u16,
     ) -> ClientShellLayout {
         if cols <= self.mobile_width_threshold {
-            let header_height = rows.min(2);
+            // Portrait (taller than wide in pixels; a cell is ~0.6 as wide as tall): one
+            // header row so the pane keeps the space. Landscape: two rows (agent summary).
+            let portrait = u32::from(rows) * 5 > u32::from(cols) * 3;
+            let header_height = rows.min(if portrait { 1 } else { 2 });
             return ClientShellLayout {
                 sidebar: Rect::default(),
                 tab_bar: Rect::default(),

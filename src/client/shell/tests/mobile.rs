@@ -70,6 +70,15 @@ fn mobile_layout_reserves_only_client_header() {
 }
 
 #[test]
+fn mobile_header_is_one_row_in_portrait() {
+    let config = ClientShellConfig::from_config(&Config::default());
+    let state = ClientShellState::new(config);
+    let layout = state.layout(44, 60);
+    assert_eq!(layout.mobile_header, Rect::new(0, 0, 44, 1));
+    assert_eq!(layout.pane_surface, Rect::new(0, 1, 44, 59));
+}
+
+#[test]
 fn mobile_switcher_can_activate_an_online_saved_machine() {
     let mut state = ClientShellState::new(ClientShellConfig::from_config(&Config::default()));
     let profile = crate::client::endpoint::SavedSshEndpoint {
