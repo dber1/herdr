@@ -123,6 +123,7 @@ pub(crate) fn render_tab_bar(
             right_padding = padding.saturating_sub(left) as usize,
         );
         put_text(buffer, rect.x, rect.y, rect.width, &text, style);
+        put_tab_caps(buffer, rect, style, palette.panel_bg);
         hits.tabs.push((rect, tab.tab_id.clone()));
         first_visible.get_or_insert(index);
         last_visible = Some(index);
@@ -221,6 +222,24 @@ pub(crate) fn render_tab_bar(
         }
     }
     render_tab_bar_status(buffer, area, snapshot, palette);
+}
+
+/// Round a tab's ends with Powerline half-circle caps (U+E0B6 / U+E0B4) in the tab's color.
+/// Drawn bold+italic: terminals that route only that style to a Nerd Font (as some
+/// Alacritty setups do, since CoreText won't fall back for private-use glyphs) still find them.
+fn put_tab_caps(buffer: &mut Buffer, rect: Rect, tab_style: Style, bar_bg: ratatui::style::Color) {
+    if rect.width < 3 {
+        return;
+    }
+    let Some(tab_bg) = tab_style.bg else {
+        return;
+    };
+    let cap = Style::default()
+        .fg(tab_bg)
+        .bg(bar_bg)
+        .add_modifier(Modifier::BOLD | Modifier::ITALIC);
+    put_text(buffer, rect.x, rect.y, 1, "\u{e0b6}", cap);
+    put_text(buffer, rect.right() - 1, rect.y, 1, "\u{e0b4}", cap);
 }
 
 pub(crate) fn tab_bar_status_width(snapshot: &ClientShellSnapshot) -> u16 {
