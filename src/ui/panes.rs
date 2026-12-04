@@ -497,6 +497,20 @@ pub(super) fn render_panes(
         return;
     };
 
+    if let Some(bg) = crate::pane::pane_bg_override() {
+        // Paint the whole pane, border cells and scrollbar gutter included, so the
+        // half of each border cell inside the line isn't the host background.
+        let buf = frame.buffer_mut();
+        for info in pane_infos {
+            let rect = info.rect.intersection(buf.area);
+            for y in rect.top()..rect.bottom() {
+                for x in rect.left()..rect.right() {
+                    buf[(x, y)].set_style(Style::default().bg(bg));
+                }
+            }
+        }
+    }
+
     for info in pane_infos {
         if let Some(rt) = app.runtime_for_pane_in_workspace(terminal_runtimes, ws_idx, info.id) {
             let show_cursor = info.is_focused

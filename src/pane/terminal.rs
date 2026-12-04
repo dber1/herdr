@@ -11,7 +11,7 @@ pub(crate) fn set_pane_bg_override(color: Option<Color>) {
     }
 }
 
-fn pane_bg_override() -> Option<Color> {
+pub(crate) fn pane_bg_override() -> Option<Color> {
     PANE_BG_OVERRIDE.read().ok().and_then(|slot| *slot)
 }
 use std::time::{Duration, Instant};
